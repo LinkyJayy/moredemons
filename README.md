@@ -20,4 +20,4 @@ geode build
 ## Data sources
 
 - AREDL: `https://api.aredl.net/v2/api/aredl/levels`
-- GDDL: `https://gdladder.com/api/level/<id>` (the tier is the rounded `Rating`)
+- GDDL: `https://gdladder.com/api/levels/<id>` (the tier is the rounded `Rating`)

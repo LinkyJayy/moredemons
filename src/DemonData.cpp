@@ -19,7 +19,7 @@ namespace {
     constexpr int CHAOTIC_MAX_POSITION = 300;
 
     constexpr auto AREDL_URL = "https://api.aredl.net/v2/api/aredl/levels";
-    constexpr auto GDDL_URL = "https://gdladder.com/api/level/{}";
+    constexpr auto GDDL_URL = "https://gdladder.com/api/levels/{}";
 
     // ---- AREDL ----
     enum class LoadState { NotStarted, Loading, Loaded, Failed };
@@ -116,21 +116,33 @@ namespace {
         finishAREDL(LoadState::Loaded);
     }
 
-    void onGDDLResponse(int levelID, web::WebResponse res) {
-        int tier = 0;
-        if (res.ok()) {
-            if (auto json = res.json()) {
-                // "Rating" is a decimal; the tier is that value rounded. It is null for unrated levels.
-                if (auto rating = json.unwrap().get<double>("Rating")) {
-                    tier = static_cast<int>(std::lround(rating.unwrap()));
-                }
-            }
+    int tierFromGDDL(matjson::Value const& json) {
+        // "Rating" is the community rating (a decimal, the tier is that value rounded).
+        // Levels without enough ratings have it set to null and only have "DefaultRating".
+        if (auto rating = json.get<double>("Rating")) {
+            return static_cast<int>(std::lround(rating.unwrap()));
         }
-        else if (res.code() != 404) {
+        if (auto rating = json.get<double>("DefaultRating")) {
+            return static_cast<int>(std::lround(rating.unwrap()));
+        }
+        return 0;
+    }
+
+    void onGDDLResponse(int levelID, web::WebResponse res) {
+        if (res.ok()) {
+            auto json = res.json();
+            g_gddlTiers[levelID] = json ? tierFromGDDL(json.unwrap()) : 0;
+            log::debug("GDDL tier of level {}: {}", levelID, g_gddlTiers[levelID]);
+        }
+        else if (res.code() == 404) {
+            // not on the GDDL
+            g_gddlTiers[levelID] = 0;
+        }
+        else {
+            // Don't remember failures, so the next time the level is shown it is tried again.
             log::warn("Failed to get GDDL rating of level {} (HTTP {})", levelID, res.code());
         }
 
-        g_gddlTiers[levelID] = tier;
         auto it = g_gddlWaiters.find(levelID);
         if (it == g_gddlWaiters.end()) return;
         auto waiters = std::move(it->second);
@@ -138,13 +150,24 @@ namespace {
         for (auto& waiter : waiters) waiter();
     }
 
+    std::string userAgent() {
+        return fmt::format(
+            "{}/{}; Geometry Dash/{}; Geode/{}; {}",
+            Mod::get()->getID(), Mod::get()->getVersion().toVString(),
+            GEODE_GD_VERSION_STRING, Loader::get()->getVersion().toVString(), GEODE_PLATFORM_NAME
+        );
+    }
+
     void requestGDDL(int levelID, std::function<void()> done) {
         auto& waiters = g_gddlWaiters[levelID];
         waiters.push_back(std::move(done));
         if (waiters.size() > 1) return; // request already in flight
 
+        auto req = web::WebRequest();
+        req.header("User-Agent", userAgent());
+        req.timeout(asp::Duration::fromSecs(15));
         async::spawn(
-            web::WebRequest().timeout(asp::Duration::fromSecs(15)).get(fmt::format(GDDL_URL, levelID)),
+            req.get(fmt::format(GDDL_URL, levelID)),
             [levelID](web::WebResponse res) { onGDDLResponse(levelID, std::move(res)); }
         );
     }
