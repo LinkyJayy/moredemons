@@ -149,7 +149,7 @@ namespace {
         );
     }
 
-    std::string frameName(MoreDemonTier tier) {
+    std::string spriteName(MoreDemonTier tier) {
         bool fullName = Mod::get()->getSettingValue<std::string>("icon-style") != "Demon";
         char const* base = "";
         switch (tier) {
@@ -232,7 +232,7 @@ void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier) {
         return;
     }
 
-    auto icon = CCSprite::createWithSpriteFrameName(frameName(tier).c_str());
+    auto icon = CCSprite::create(spriteName(tier).c_str());
     if (!icon) {
         sprite->setOpacity(255);
         return;
