@@ -6,7 +6,7 @@
 	},
 	"id": "linkyjayy.more-demons",
 	"name": "More Demons",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "LinkyJayy",
 	"description": "Adds the Simple, Chaotic, Supreme and Ultimate demon difficulties.",
 	"tags": [
@@ -20,29 +20,33 @@
 		]
 	},
 	"settings": {
-		"icon-style": {
-			"name": "Icon Style",
-			"description": "<cy>Full Name</c> shows the full name under the face (e.g. \"Ultimate Demon\"). <cy>Demon</c> only shows \"Demon\".",
-			"type": "string",
-			"default": "Full Name",
-			"one-of": [
-				"Full Name",
-				"Demon"
-			]
-		},
 		"enable-simple": {
 			"name": "Simple Demon",
 			"description": "Show <cg>Simple Demon</c> for easy demons that are <cy>Tier 1</c> on the GDDL.",
 			"type": "bool",
 			"default": true
 		},
-		"simple-scale": {
-			"name": "Simple Demon Scale",
-			"description": "Size of the Simple Demon icon relative to the original difficulty icon.",
+		"simple-full-scale": {
+			"name": "Simple Demon Scale (Full Name)",
+			"description": "Size of the \"Simple Demon\" icon shown on the level page.",
+			"type": "float",
+			"default": 1.4,
+			"min": 0.5,
+			"max": 2.0,
+			"control": {
+				"slider": true,
+				"slider-step": 0.05,
+				"input": true
+			},
+			"enable-if": "enable-simple"
+		},
+		"simple-small-scale": {
+			"name": "Simple Demon Scale (Small Text)",
+			"description": "Size of the \"Demon\" icon shown in level lists and search results.",
 			"type": "float",
 			"default": 1.0,
 			"min": 0.5,
-			"max": 1.5,
+			"max": 2.0,
 			"control": {
 				"slider": true,
 				"slider-step": 0.05,
@@ -56,13 +60,27 @@
 			"type": "bool",
 			"default": true
 		},
-		"chaotic-scale": {
-			"name": "Chaotic Demon Scale",
-			"description": "Size of the Chaotic Demon icon relative to the original difficulty icon.",
+		"chaotic-full-scale": {
+			"name": "Chaotic Demon Scale (Full Name)",
+			"description": "Size of the \"Chaotic Demon\" icon shown on the level page.",
 			"type": "float",
 			"default": 1.0,
 			"min": 0.5,
-			"max": 1.5,
+			"max": 2.0,
+			"control": {
+				"slider": true,
+				"slider-step": 0.05,
+				"input": true
+			},
+			"enable-if": "enable-chaotic"
+		},
+		"chaotic-small-scale": {
+			"name": "Chaotic Demon Scale (Small Text)",
+			"description": "Size of the \"Demon\" icon shown in level lists and search results.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.5,
+			"max": 2.0,
 			"control": {
 				"slider": true,
 				"slider-step": 0.05,
@@ -76,13 +94,27 @@
 			"type": "bool",
 			"default": true
 		},
-		"supreme-scale": {
-			"name": "Supreme Demon Scale",
-			"description": "Size of the Supreme Demon icon relative to the original difficulty icon.",
+		"supreme-full-scale": {
+			"name": "Supreme Demon Scale (Full Name)",
+			"description": "Size of the \"Supreme Demon\" icon shown on the level page.",
 			"type": "float",
 			"default": 1.0,
 			"min": 0.5,
-			"max": 1.5,
+			"max": 2.0,
+			"control": {
+				"slider": true,
+				"slider-step": 0.05,
+				"input": true
+			},
+			"enable-if": "enable-supreme"
+		},
+		"supreme-small-scale": {
+			"name": "Supreme Demon Scale (Small Text)",
+			"description": "Size of the \"Demon\" icon shown in level lists and search results.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.5,
+			"max": 2.0,
 			"control": {
 				"slider": true,
 				"slider-step": 0.05,
@@ -96,13 +128,27 @@
 			"type": "bool",
 			"default": true
 		},
-		"ultimate-scale": {
-			"name": "Ultimate Demon Scale",
-			"description": "Size of the Ultimate Demon icon relative to the original difficulty icon.",
+		"ultimate-full-scale": {
+			"name": "Ultimate Demon Scale (Full Name)",
+			"description": "Size of the \"Ultimate Demon\" icon shown on the level page.",
 			"type": "float",
 			"default": 1.0,
 			"min": 0.5,
-			"max": 1.5,
+			"max": 2.0,
+			"control": {
+				"slider": true,
+				"slider-step": 0.05,
+				"input": true
+			},
+			"enable-if": "enable-ultimate"
+		},
+		"ultimate-small-scale": {
+			"name": "Ultimate Demon Scale (Small Text)",
+			"description": "Size of the \"Demon\" icon shown in level lists and search results.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.5,
+			"max": 2.0,
 			"control": {
 				"slider": true,
 				"slider-step": 0.05,

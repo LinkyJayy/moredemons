@@ -172,27 +172,24 @@ namespace {
         );
     }
 
-    char const* scaleSetting(MoreDemonTier tier) {
+    char const* baseName(MoreDemonTier tier) {
         switch (tier) {
-            case MoreDemonTier::Simple: return "simple-scale";
-            case MoreDemonTier::Chaotic: return "chaotic-scale";
-            case MoreDemonTier::Supreme: return "supreme-scale";
-            case MoreDemonTier::Ultimate: return "ultimate-scale";
+            case MoreDemonTier::Simple: return "simple";
+            case MoreDemonTier::Chaotic: return "chaotic";
+            case MoreDemonTier::Supreme: return "supreme";
+            case MoreDemonTier::Ultimate: return "ultimate";
             default: return nullptr;
         }
     }
 
-    std::string spriteName(MoreDemonTier tier) {
-        bool fullName = Mod::get()->getSettingValue<std::string>("icon-style") != "Demon";
-        char const* base = "";
-        switch (tier) {
-            case MoreDemonTier::Simple: base = "simpleDemon"; break;
-            case MoreDemonTier::Chaotic: base = "chaoticDemon"; break;
-            case MoreDemonTier::Supreme: base = "supremeDemon"; break;
-            case MoreDemonTier::Ultimate: base = "ultimateDemon"; break;
-            default: return "";
-        }
-        return fmt::format("{}/{}{}.png", Mod::get()->getID(), base, fullName ? "Text" : "SmallText");
+    // e.g. "simple-full-scale" or "simple-small-scale"
+    std::string scaleSetting(MoreDemonTier tier, bool fullName) {
+        return fmt::format("{}-{}-scale", baseName(tier), fullName ? "full" : "small");
+    }
+
+    // e.g. "<mod id>/simpleDemonText.png" or "<mod id>/simpleDemonSmallText.png"
+    std::string spriteName(MoreDemonTier tier, bool fullName) {
+        return fmt::format("{}/{}Demon{}.png", Mod::get()->getID(), baseName(tier), fullName ? "Text" : "SmallText");
     }
 }
 
@@ -255,7 +252,7 @@ void more_demons::requestTier(GJGameLevel* level, std::function<void(MoreDemonTi
     }
 }
 
-void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier) {
+void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier, bool fullName) {
     if (!sprite) return;
 
     if (auto old = sprite->getChildByID("icon"_spr)) old->removeFromParent();
@@ -265,7 +262,7 @@ void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier) {
         return;
     }
 
-    auto icon = CCSprite::create(spriteName(tier).c_str());
+    auto icon = CCSprite::create(spriteName(tier, fullName).c_str());
     if (!icon) {
         sprite->setOpacity(255);
         return;
@@ -282,7 +279,7 @@ void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier) {
     if (size.width > 0 && size.height > 0 && box.width > 0 && box.height > 0) {
         scale = std::min(box.width / size.width, box.height / size.height);
     }
-    scale *= static_cast<float>(Mod::get()->getSettingValue<double>(scaleSetting(tier)));
+    scale *= static_cast<float>(Mod::get()->getSettingValue<double>(scaleSetting(tier, fullName)));
 
     icon->setScale(scale);
     icon->setPosition(ccp(box.width / 2.f, box.height / 2.f));

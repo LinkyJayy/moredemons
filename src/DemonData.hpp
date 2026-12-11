@@ -24,5 +24,7 @@ namespace more_demons {
     void requestTier(GJGameLevel* level, std::function<void(MoreDemonTier)> callback);
 
     // Replaces (or restores) the face of a difficulty sprite for the given tier.
-    void applyTier(GJDifficultySprite* sprite, MoreDemonTier tier);
+    // `fullName` picks the icon labelled with the full name (level page) instead of
+    // the one labelled "Demon" (level lists), like the game does for its own demons.
+    void applyTier(GJDifficultySprite* sprite, MoreDemonTier tier, bool fullName);
 }
