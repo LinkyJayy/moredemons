@@ -1,0 +1,64 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091"
+	},
+	"id": "linkyjayy.more-demons",
+	"name": "More Demons",
+	"version": "v1.0.0",
+	"developer": "LinkyJayy",
+	"description": "Adds the Simple, Chaotic, Supreme and Ultimate demon difficulties.",
+	"tags": ["interface", "enhancement", "online"],
+	"resources": {
+		"sprites": [
+			"resources/*.png"
+		]
+	},
+	"settings": {
+		"icon-style": {
+			"name": "Icon Style",
+			"description": "<cy>Full Name</c> shows the full name under the face (e.g. \"Ultimate Demon\"). <cy>Demon</c> only shows \"Demon\".",
+			"type": "string",
+			"default": "Full Name",
+			"one-of": ["Full Name", "Demon"]
+		},
+		"icon-scale": {
+			"name": "Icon Scale",
+			"description": "Size of the new icons relative to the original difficulty icon.",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.5,
+			"max": 1.5,
+			"control": {
+				"slider": true,
+				"slider-step": 0.05,
+				"input": true
+			}
+		},
+		"enable-simple": {
+			"name": "Simple Demon",
+			"description": "Show <cg>Simple Demon</c> for easy demons that are <cy>Tier 1</c> on the GDDL.",
+			"type": "bool",
+			"default": true
+		},
+		"enable-chaotic": {
+			"name": "Chaotic Demon",
+			"description": "Show <co>Chaotic Demon</c> for extreme demons in the <cy>top 300</c> of the AREDL.",
+			"type": "bool",
+			"default": true
+		},
+		"enable-supreme": {
+			"name": "Supreme Demon",
+			"description": "Show <cp>Supreme Demon</c> for extreme demons in the <cy>top 250</c> of the AREDL.",
+			"type": "bool",
+			"default": true
+		},
+		"enable-ultimate": {
+			"name": "Ultimate Demon",
+			"description": "Show <cb>Ultimate Demon</c> for extreme demons in the <cy>top 150</c> of the AREDL.",
+			"type": "bool",
+			"default": true
+		}
+	}
+}
