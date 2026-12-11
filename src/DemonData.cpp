@@ -172,6 +172,16 @@ namespace {
         );
     }
 
+    char const* scaleSetting(MoreDemonTier tier) {
+        switch (tier) {
+            case MoreDemonTier::Simple: return "simple-scale";
+            case MoreDemonTier::Chaotic: return "chaotic-scale";
+            case MoreDemonTier::Supreme: return "supreme-scale";
+            case MoreDemonTier::Ultimate: return "ultimate-scale";
+            default: return nullptr;
+        }
+    }
+
     std::string spriteName(MoreDemonTier tier) {
         bool fullName = Mod::get()->getSettingValue<std::string>("icon-style") != "Demon";
         char const* base = "";
@@ -272,7 +282,7 @@ void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier) {
     if (size.width > 0 && size.height > 0 && box.width > 0 && box.height > 0) {
         scale = std::min(box.width / size.width, box.height / size.height);
     }
-    scale *= static_cast<float>(Mod::get()->getSettingValue<double>("icon-scale"));
+    scale *= static_cast<float>(Mod::get()->getSettingValue<double>(scaleSetting(tier)));
 
     icon->setScale(scale);
     icon->setPosition(ccp(box.width / 2.f, box.height / 2.f));
