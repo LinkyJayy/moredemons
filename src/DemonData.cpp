@@ -1,4 +1,8 @@
 #include "DemonData.hpp"
+#include "Difficulties.hpp"
+
+#include <asp/fs.hpp>
+#include <chrono>
 
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
@@ -10,14 +14,6 @@
 using namespace geode::prelude;
 
 namespace {
-    // GJGameLevel::m_demonDifficulty values
-    constexpr int DEMON_EASY = 3;
-    constexpr int DEMON_EXTREME = 6;
-
-    constexpr int ULTIMATE_MAX_POSITION = 150;
-    constexpr int SUPREME_MAX_POSITION = 250;
-    constexpr int CHAOTIC_MAX_POSITION = 300;
-
     constexpr auto AREDL_URL = "https://api.aredl.net/v2/api/aredl/levels";
     constexpr auto GDDL_URL = "https://gdladder.com/api/levels/{}";
 
@@ -25,7 +21,7 @@ namespace {
     enum class LoadState { NotStarted, Loading, Loaded, Failed };
 
     LoadState g_aredlState = LoadState::NotStarted;
-    // level ID -> list position, only for levels in the top CHAOTIC_MAX_POSITION
+    // level ID -> list position
     std::unordered_map<int, int> g_aredlPositions;
     std::vector<std::function<void()>> g_aredlWaiters;
 
@@ -33,24 +29,14 @@ namespace {
     // level ID -> rounded tier (0 when the level has no rating)
     std::unordered_map<int, int> g_gddlTiers;
     std::unordered_map<int, std::vector<std::function<void()>>> g_gddlWaiters;
-
-    bool settingOn(char const* key) {
-        return Mod::get()->getSettingValue<bool>(key);
-    }
-
-    bool isEasyDemon(GJGameLevel* level) {
-        return level->m_demon.value() > 0 && level->m_demonDifficulty == DEMON_EASY;
-    }
-
-    bool isExtremeDemon(GJGameLevel* level) {
-        return level->m_demon.value() > 0 && level->m_demonDifficulty == DEMON_EXTREME;
-    }
+    // level ID -> when the last GDDL lookup failed; such levels count as unrated for a minute
+    std::unordered_map<int, std::chrono::steady_clock::time_point> g_gddlFailures;
+    constexpr auto GDDL_RETRY_AFTER = std::chrono::minutes(1);
 
     bool isEligible(GJGameLevel* level) {
         if (!level) return false;
-        // Both lists only rank classic (non-platformer) online levels.
-        if (level->m_levelID.value() <= 0 || level->isPlatformer()) return false;
-        return isEasyDemon(level) || isExtremeDemon(level);
+        // Both lists only rank rated, classic (non-platformer) online demons.
+        return level->m_levelID.value() > 0 && !level->isPlatformer() && level->m_demon.value() > 0;
     }
 
     void loadCachedAREDL() {
@@ -103,7 +89,7 @@ namespace {
             if (!id || !pos) continue;
 
             int position = pos.unwrap();
-            if (position < 1 || position > CHAOTIC_MAX_POSITION) continue;
+            if (position < 1) continue;
 
             // a level can appear twice (solo and 2-player); keep its best position
             auto [it, inserted] = positions.try_emplace(id.unwrap(), position);
@@ -112,7 +98,7 @@ namespace {
 
         g_aredlPositions = std::move(positions);
         saveCachedAREDL();
-        log::info("Loaded {} AREDL top {} levels", g_aredlPositions.size(), CHAOTIC_MAX_POSITION);
+        log::info("Loaded {} AREDL levels", g_aredlPositions.size());
         finishAREDL(LoadState::Loaded);
     }
 
@@ -132,6 +118,7 @@ namespace {
         if (res.ok()) {
             auto json = res.json();
             g_gddlTiers[levelID] = json ? tierFromGDDL(json.unwrap()) : 0;
+            g_gddlFailures.erase(levelID);
             log::debug("GDDL tier of level {}: {}", levelID, g_gddlTiers[levelID]);
         }
         else if (res.code() == 404) {
@@ -139,7 +126,8 @@ namespace {
             g_gddlTiers[levelID] = 0;
         }
         else {
-            // Don't remember failures, so the next time the level is shown it is tried again.
+            // Don't remember the tier, so the lookup is tried again later.
+            g_gddlFailures[levelID] = std::chrono::steady_clock::now();
             log::warn("Failed to get GDDL rating of level {} (HTTP {})", levelID, res.code());
         }
 
@@ -172,25 +160,6 @@ namespace {
         );
     }
 
-    char const* baseName(MoreDemonTier tier) {
-        switch (tier) {
-            case MoreDemonTier::Simple: return "simple";
-            case MoreDemonTier::Chaotic: return "chaotic";
-            case MoreDemonTier::Supreme: return "supreme";
-            case MoreDemonTier::Ultimate: return "ultimate";
-            default: return nullptr;
-        }
-    }
-
-    // e.g. "simple-full-scale" or "simple-small-scale"
-    std::string scaleSetting(MoreDemonTier tier, bool fullName) {
-        return fmt::format("{}-{}-scale", baseName(tier), fullName ? "full" : "small");
-    }
-
-    // e.g. "<mod id>/simpleDemonText.png" or "<mod id>/simpleDemonSmallText.png"
-    std::string spriteName(MoreDemonTier tier, bool fullName) {
-        return fmt::format("{}/{}Demon{}.png", Mod::get()->getID(), baseName(tier), fullName ? "Text" : "SmallText");
-    }
 }
 
 void more_demons::loadAREDL() {
@@ -204,69 +173,122 @@ void more_demons::loadAREDL() {
     );
 }
 
-std::optional<MoreDemonTier> more_demons::getTier(GJGameLevel* level) {
-    if (!isEligible(level)) return MoreDemonTier::None;
-    int levelID = level->m_levelID.value();
 
-    if (isExtremeDemon(level)) {
-        // Before the fresh list arrives, the cached list is good enough to show something.
-        if (g_aredlState == LoadState::Loading && g_aredlPositions.empty()) return std::nullopt;
+namespace {
+    struct Resolution {
+        // true while data needed to decide is still being downloaded
+        bool needsAREDL = false;
+        bool needsGDDL = false;
+        std::optional<Difficulty> match;
 
-        auto it = g_aredlPositions.find(levelID);
-        if (it == g_aredlPositions.end()) return MoreDemonTier::None;
-        int pos = it->second;
-        if (pos <= ULTIMATE_MAX_POSITION && settingOn("enable-ultimate")) return MoreDemonTier::Ultimate;
-        if (pos <= SUPREME_MAX_POSITION && settingOn("enable-supreme")) return MoreDemonTier::Supreme;
-        if (pos <= CHAOTIC_MAX_POSITION && settingOn("enable-chaotic")) return MoreDemonTier::Chaotic;
-        return MoreDemonTier::None;
-    }
-
-    // easy demon
-    if (!settingOn("enable-simple")) return MoreDemonTier::None;
-    auto it = g_gddlTiers.find(levelID);
-    if (it == g_gddlTiers.end()) return std::nullopt;
-    return it->second == 1 ? MoreDemonTier::Simple : MoreDemonTier::None;
-}
-
-void more_demons::requestTier(GJGameLevel* level, std::function<void(MoreDemonTier)> callback) {
-    if (auto tier = getTier(level)) {
-        // Cached AREDL data may be stale; refresh the icon once the new list arrives.
-        if (g_aredlState == LoadState::Loading && isEligible(level) && isExtremeDemon(level)) {
-            g_aredlWaiters.push_back([level = Ref(level), callback] {
-                callback(getTier(level).value_or(MoreDemonTier::None));
-            });
-        }
-        return callback(*tier);
-    }
-
-    auto resolve = [level = Ref(level), callback = std::move(callback)] {
-        callback(getTier(level).value_or(MoreDemonTier::None));
+        bool pending() const { return needsAREDL || needsGDDL; }
     };
 
-    if (isExtremeDemon(level)) {
-        loadAREDL();
-        g_aredlWaiters.push_back(std::move(resolve));
+    bool appliesTo(Difficulty const& d, GJGameLevel* level) {
+        if (!d.enabled) return false;
+        if (d.demonDifficulty >= 0 && level->m_demonDifficulty != d.demonDifficulty) return false;
+        return !d.spritePath(true).empty();
     }
-    else {
-        requestGDDL(level->m_levelID.value(), std::move(resolve));
+
+    // Lower is better: custom difficulties beat built-in ones, AREDL beats GDDL,
+    // then the narrowest range wins.
+    std::tuple<int, int, int> priority(Difficulty const& d) {
+        return { d.builtIn ? 1 : 0, d.source == DifficultySource::AREDL ? 0 : 1, d.max - d.min };
+    }
+
+    Resolution resolve(GJGameLevel* level) {
+        Resolution ret;
+        if (!isEligible(level)) return ret;
+        int levelID = level->m_levelID.value();
+
+        std::vector<Difficulty> candidates;
+        for (auto& d : more_demons::allDifficulties()) {
+            if (appliesTo(d, level)) candidates.push_back(std::move(d));
+        }
+        if (candidates.empty()) return ret;
+
+        bool usesAREDL = false, usesGDDL = false;
+        for (auto const& d : candidates) {
+            (d.source == DifficultySource::AREDL ? usesAREDL : usesGDDL) = true;
+        }
+
+        std::optional<int> position;
+        if (usesAREDL) {
+            // Before the fresh list arrives, the cached list is good enough to show something.
+            if (g_aredlState == LoadState::NotStarted ||
+                (g_aredlState == LoadState::Loading && g_aredlPositions.empty())) {
+                ret.needsAREDL = true;
+            }
+            else if (auto it = g_aredlPositions.find(levelID); it != g_aredlPositions.end()) {
+                position = it->second;
+            }
+        }
+
+        std::optional<int> tier;
+        if (usesGDDL) {
+            if (auto it = g_gddlTiers.find(levelID); it != g_gddlTiers.end()) {
+                if (it->second > 0) tier = it->second;
+            }
+            else {
+                auto failed = g_gddlFailures.find(levelID);
+                bool recentlyFailed = failed != g_gddlFailures.end() &&
+                    std::chrono::steady_clock::now() - failed->second < GDDL_RETRY_AFTER;
+                if (!recentlyFailed) ret.needsGDDL = true;
+            }
+        }
+
+        if (ret.pending()) return ret;
+
+        for (auto& d : candidates) {
+            auto value = d.source == DifficultySource::AREDL ? position : tier;
+            if (!value || *value < d.min || *value > d.max) continue;
+            if (!ret.match || priority(d) < priority(*ret.match)) ret.match = std::move(d);
+        }
+        return ret;
     }
 }
 
-void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier, bool fullName) {
+void more_demons::requestDifficulty(GJGameLevel* level, std::function<void(std::optional<Difficulty> const&)> callback) {
+    auto res = resolve(level);
+
+    if (res.needsAREDL) {
+        loadAREDL();
+        g_aredlWaiters.push_back([level = Ref(level), callback = std::move(callback)] {
+            requestDifficulty(level, callback);
+        });
+        return;
+    }
+    if (res.needsGDDL) {
+        requestGDDL(level->m_levelID.value(), [level = Ref(level), callback = std::move(callback)] {
+            requestDifficulty(level, callback);
+        });
+        return;
+    }
+
+    // The answer came from the cached AREDL list; check again once the fresh one arrives.
+    if (g_aredlState == LoadState::Loading && isEligible(level)) {
+        g_aredlWaiters.push_back([level = Ref(level), callback] {
+            callback(resolve(level).match);
+        });
+    }
+    callback(res.match);
+}
+
+void more_demons::applyDifficulty(GJDifficultySprite* sprite, std::optional<Difficulty> const& difficulty, bool fullName) {
     if (!sprite) return;
 
     if (auto old = sprite->getChildByID("icon"_spr)) old->removeFromParent();
 
-    if (tier == MoreDemonTier::None) {
-        sprite->setOpacity(255);
-        return;
-    }
+    auto restore = [&] { sprite->setOpacity(255); };
+    if (!difficulty) return restore();
 
-    auto icon = CCSprite::create(spriteName(tier, fullName).c_str());
-    if (!icon) {
-        sprite->setOpacity(255);
-        return;
-    }
+    auto path = difficulty->spritePath(fullName);
+    if (path.empty()) return restore();
+    // Images chosen by the user are absolute paths; skip ones that were deleted.
+    if (asp::fs::Path file(path); file.isAbsolute() && !asp::fs::exists(file)) return restore();
+
+    auto icon = CCSprite::create(path.c_str());
+    if (!icon) return restore();
 
     // Hide the original face but keep its children (e.g. the featured/epic glow) visible.
     sprite->setCascadeOpacityEnabled(false);
@@ -279,7 +301,7 @@ void more_demons::applyTier(GJDifficultySprite* sprite, MoreDemonTier tier, bool
     if (size.width > 0 && size.height > 0 && box.width > 0 && box.height > 0) {
         scale = std::min(box.width / size.width, box.height / size.height);
     }
-    scale *= static_cast<float>(Mod::get()->getSettingValue<double>(scaleSetting(tier, fullName)));
+    scale *= difficulty->scale(fullName);
 
     icon->setScale(scale);
     icon->setPosition(ccp(box.width / 2.f, box.height / 2.f));

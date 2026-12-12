@@ -11,6 +11,12 @@ Adds four new demon difficulties to Geometry Dash:
 
 The highest matching tier wins, so a top 100 demon is shown as an Ultimate Demon.
 
-Like the game's own demons, level lists show the icon labelled "Demon" and the level page shows the full name (e.g. "Simple Demon"). Each difficulty can be turned off, and both of its icons can be resized separately in the mod settings.
+Like the game's own demons, level lists show the icon labelled "Demon" and the level page shows the full name (e.g. "Simple Demon"). Each difficulty can be turned off, both of its icons can be resized separately, and you can replace its icons with your own PNG images in the mod settings.
+
+## Custom difficulties
+
+Press **Edit** next to *Custom Difficulties* in the mod settings to add your own. Give each one a name, choose whether it uses **GDDL tiers** or **AREDL placements** and the range (for example AREDL 1 to 75, or GDDL tier 30 to 35), then pick a PNG for the level page icon and one for the level list icon.
+
+If several difficulties match a level, your own ones win over the built-in ones, AREDL ones win over GDDL ones, and then the one with the smallest range wins.
 
 The AREDL list is downloaded once per launch and cached, so the icons still work offline. GDDL ratings are fetched only for Easy Demons you look at.

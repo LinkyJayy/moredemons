@@ -6,7 +6,7 @@
 	},
 	"id": "linkyjayy.more-demons",
 	"name": "More Demons",
-	"version": "v1.2.0",
+	"version": "v1.3.0",
 	"developer": "LinkyJayy",
 	"description": "Adds the Simple, Chaotic, Supreme and Ultimate demon difficulties.",
 	"tags": [
@@ -20,6 +20,11 @@
 		]
 	},
 	"settings": {
+		"edit-custom-difficulties": {
+			"type": "custom:difficulty-editor",
+			"name": "Custom Difficulties",
+			"description": "Add your own demon difficulties with your own icons. Each one is given to levels in a range of <cy>GDDL tiers</c> or <cy>AREDL placements</c>.\n\nIf several difficulties match a level, your own ones win over the built-in ones, AREDL ones win over GDDL ones, and then the one with the smallest range wins."
+		},
 		"enable-simple": {
 			"name": "Simple Demon",
 			"description": "Show <cg>Simple Demon</c> for easy demons that are <cy>Tier 1</c> on the GDDL.",
@@ -44,13 +49,49 @@
 			"name": "Simple Demon Scale (Small Text)",
 			"description": "Size of the \"Demon\" icon shown in level lists and search results.",
 			"type": "float",
-			"default": 1.0,
+			"default": 1.1,
 			"min": 0.5,
 			"max": 2.0,
 			"control": {
 				"slider": true,
 				"slider-step": 0.05,
 				"input": true
+			},
+			"enable-if": "enable-simple"
+		},
+		"simple-full-sprite": {
+			"name": "Simple Demon Icon (Full Name)",
+			"description": "A PNG image to use instead of the built-in Simple Demon icon on the level page. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
+			},
+			"enable-if": "enable-simple"
+		},
+		"simple-small-sprite": {
+			"name": "Simple Demon Icon (Small Text)",
+			"description": "A PNG image to use instead of the built-in Simple Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
 			},
 			"enable-if": "enable-simple"
 		},
@@ -88,6 +129,42 @@
 			},
 			"enable-if": "enable-chaotic"
 		},
+		"chaotic-full-sprite": {
+			"name": "Chaotic Demon Icon (Full Name)",
+			"description": "A PNG image to use instead of the built-in Chaotic Demon icon on the level page. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
+			},
+			"enable-if": "enable-chaotic"
+		},
+		"chaotic-small-sprite": {
+			"name": "Chaotic Demon Icon (Small Text)",
+			"description": "A PNG image to use instead of the built-in Chaotic Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
+			},
+			"enable-if": "enable-chaotic"
+		},
 		"enable-supreme": {
 			"name": "Supreme Demon",
 			"description": "Show <cp>Supreme Demon</c> for extreme demons in the <cy>top 250</c> of the AREDL.",
@@ -122,6 +199,42 @@
 			},
 			"enable-if": "enable-supreme"
 		},
+		"supreme-full-sprite": {
+			"name": "Supreme Demon Icon (Full Name)",
+			"description": "A PNG image to use instead of the built-in Supreme Demon icon on the level page. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
+			},
+			"enable-if": "enable-supreme"
+		},
+		"supreme-small-sprite": {
+			"name": "Supreme Demon Icon (Small Text)",
+			"description": "A PNG image to use instead of the built-in Supreme Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
+			},
+			"enable-if": "enable-supreme"
+		},
 		"enable-ultimate": {
 			"name": "Ultimate Demon",
 			"description": "Show <cb>Ultimate Demon</c> for extreme demons in the <cy>top 150</c> of the AREDL.",
@@ -153,6 +266,42 @@
 				"slider": true,
 				"slider-step": 0.05,
 				"input": true
+			},
+			"enable-if": "enable-ultimate"
+		},
+		"ultimate-full-sprite": {
+			"name": "Ultimate Demon Icon (Full Name)",
+			"description": "A PNG image to use instead of the built-in Ultimate Demon icon on the level page. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
+			},
+			"enable-if": "enable-ultimate"
+		},
+		"ultimate-small-sprite": {
+			"name": "Ultimate Demon Icon (Small Text)",
+			"description": "A PNG image to use instead of the built-in Ultimate Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"type": "file",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [
+					{
+						"description": "PNG images",
+						"files": [
+							"*.png"
+						]
+					}
+				]
 			},
 			"enable-if": "enable-ultimate"
 		}

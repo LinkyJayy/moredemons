@@ -20,12 +20,12 @@ namespace {
     template <class Owner>
     void refreshIcon(Owner* owner, GJGameLevel* level, bool fullName, GJDifficultySprite* (*getSprite)(Owner*)) {
         if (!level) return;
-        more_demons::requestTier(level, [weak = WeakRef(owner), level = Ref(level), fullName, getSprite](MoreDemonTier tier) {
+        more_demons::requestDifficulty(level, [weak = WeakRef(owner), level = Ref(level), fullName, getSprite](std::optional<Difficulty> const& difficulty) {
             auto strong = weak.lock();
             if (!strong) return;
             // the cell may have been reused for another level
             if (strong->m_level != level.data()) return;
-            more_demons::applyTier(getSprite(strong.data()), tier, fullName);
+            more_demons::applyDifficulty(getSprite(strong.data()), difficulty, fullName);
         });
     }
 }

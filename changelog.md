@@ -1,3 +1,8 @@
+# v1.3.0
+- Add your own difficulties based on GDDL tiers or AREDL placements, with your own icons (Custom Difficulties in the mod settings).
+- The built-in difficulties can use your own icon images.
+- The "Demon" Simple Demon icon is scaled to 1.1x by default.
+
 # v1.2.0
 - Level lists now show the "Demon" icons and the level page shows the full-name icons, like the game does. The Icon Style setting was removed.
 - Each difficulty now has separate scale sliders for its full-name and "Demon" icons.

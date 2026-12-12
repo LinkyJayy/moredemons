@@ -17,6 +17,10 @@ To build locally, install the [Geode SDK and CLI](https://docs.geode-sdk.org/get
 geode build
 ```
 
+## Custom difficulties
+
+In the mod settings, press **Edit** next to *Custom Difficulties* to add difficulties that use a GDDL tier range or an AREDL placement range, with your own PNG icons. The built-in difficulties can also use your own icons.
+
 ## Data sources
 
 - AREDL: `https://api.aredl.net/v2/api/aredl/levels`
