@@ -6,7 +6,7 @@
 	},
 	"id": "linkyjayy.more-demons",
 	"name": "More Demons",
-	"version": "v1.3.0",
+	"version": "v1.3.1",
 	"developer": "LinkyJayy",
 	"description": "Adds the Simple, Chaotic, Supreme and Ultimate demon difficulties.",
 	"tags": [
@@ -35,7 +35,7 @@
 			"name": "Simple Demon Scale (Full Name)",
 			"description": "Size of the \"Simple Demon\" icon shown on the level page.",
 			"type": "float",
-			"default": 1.4,
+			"default": 1.0,
 			"min": 0.5,
 			"max": 2.0,
 			"control": {
@@ -49,7 +49,7 @@
 			"name": "Simple Demon Scale (Small Text)",
 			"description": "Size of the \"Demon\" icon shown in level lists and search results.",
 			"type": "float",
-			"default": 1.1,
+			"default": 1.0,
 			"min": 0.5,
 			"max": 2.0,
 			"control": {
@@ -61,7 +61,7 @@
 		},
 		"simple-full-sprite": {
 			"name": "Simple Demon Icon (Full Name)",
-			"description": "A PNG image to use instead of the built-in Simple Demon icon on the level page. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Simple Demon icon on the level page. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -79,7 +79,7 @@
 		},
 		"simple-small-sprite": {
 			"name": "Simple Demon Icon (Small Text)",
-			"description": "A PNG image to use instead of the built-in Simple Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Simple Demon icon on the level lists. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -131,7 +131,7 @@
 		},
 		"chaotic-full-sprite": {
 			"name": "Chaotic Demon Icon (Full Name)",
-			"description": "A PNG image to use instead of the built-in Chaotic Demon icon on the level page. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Chaotic Demon icon on the level page. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -149,7 +149,7 @@
 		},
 		"chaotic-small-sprite": {
 			"name": "Chaotic Demon Icon (Small Text)",
-			"description": "A PNG image to use instead of the built-in Chaotic Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Chaotic Demon icon on the level lists. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -201,7 +201,7 @@
 		},
 		"supreme-full-sprite": {
 			"name": "Supreme Demon Icon (Full Name)",
-			"description": "A PNG image to use instead of the built-in Supreme Demon icon on the level page. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Supreme Demon icon on the level page. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -219,7 +219,7 @@
 		},
 		"supreme-small-sprite": {
 			"name": "Supreme Demon Icon (Small Text)",
-			"description": "A PNG image to use instead of the built-in Supreme Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Supreme Demon icon on the level lists. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -271,7 +271,7 @@
 		},
 		"ultimate-full-sprite": {
 			"name": "Ultimate Demon Icon (Full Name)",
-			"description": "A PNG image to use instead of the built-in Ultimate Demon icon on the level page. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Ultimate Demon icon on the level page. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {
@@ -289,7 +289,7 @@
 		},
 		"ultimate-small-sprite": {
 			"name": "Ultimate Demon Icon (Small Text)",
-			"description": "A PNG image to use instead of the built-in Ultimate Demon icon on the level lists. Leave empty to use the built-in icon.",
+			"description": "A PNG image to use instead of the built-in Ultimate Demon icon on the level lists. Leave empty to use the built-in icon. Draw it like the built-in icons: 246 px tall with the name under the face (full name), or 160x190 px with \"Demon\" under the face (small text).",
 			"type": "file",
 			"default": "",
 			"control": {

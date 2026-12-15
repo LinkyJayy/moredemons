@@ -15,7 +15,7 @@ Like the game's own demons, level lists show the icon labelled "Demon" and the l
 
 ## Custom difficulties
 
-Press **Edit** next to *Custom Difficulties* in the mod settings to add your own. Give each one a name, choose whether it uses **GDDL tiers** or **AREDL placements** and the range (for example AREDL 1 to 75, or GDDL tier 30 to 35), then pick a PNG for the level page icon and one for the level list icon.
+Press **Edit** next to *Custom Difficulties* in the mod settings to add your own. Give each one a name, choose whether it uses **GDDL tiers** or **AREDL placements** and the range (for example AREDL 1 to 75, or GDDL tier 30 to 35), then pick a PNG for the level page icon and one for the level list icon. Icons look best when drawn like the built-in ones: 246 px tall with the name under the face for the level page, and 160x190 px with "Demon" under the face for level lists.
 
 If several difficulties match a level, your own ones win over the built-in ones, AREDL ones win over GDDL ones, and then the one with the smallest range wins.
 

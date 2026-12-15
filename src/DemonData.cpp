@@ -14,6 +14,12 @@
 using namespace geode::prelude;
 
 namespace {
+    // Height of the face's centre in the icon images, measured from the bottom (0) to the
+    // top (1). Full-name icons are 246 px tall with the face centred 100 px from the top;
+    // "Demon" icons are 190 px tall with the face centred 72 px from the top.
+    constexpr float FULL_FACE_CENTER_Y = 1.f - 100.f / 246.f;
+    constexpr float SMALL_FACE_CENTER_Y = 1.f - 72.f / 190.f;
+
     constexpr auto AREDL_URL = "https://api.aredl.net/v2/api/aredl/levels";
     constexpr auto GDDL_URL = "https://gdladder.com/api/levels/{}";
 
@@ -294,21 +300,50 @@ void more_demons::applyDifficulty(GJDifficultySprite* sprite, std::optional<Diff
     sprite->setCascadeOpacityEnabled(false);
     sprite->setOpacity(0);
 
-    // Fit the new icon inside the box of the original one.
+    // The icons are drawn like the game's own demon icons (at UHD size: 160x190 for the
+    // "Demon" ones, 246 px tall for the full-name ones), so they are shown at their own size,
+    // centred where the game's icon is, just like the game's icons are. They are not stretched
+    // to the original icon's size: the game's icons have different sizes (Easy Demon's is
+    // smaller), and stretching moved the faces away from the featured/epic glow.
     auto box = sprite->getContentSize();
     auto size = icon->getContentSize();
-    float scale = 1.f;
-    if (size.width > 0 && size.height > 0 && box.width > 0 && box.height > 0) {
-        scale = std::min(box.width / size.width, box.height / size.height);
-    }
-    scale *= difficulty->scale(fullName);
 
-    icon->setScale(scale);
-    icon->setPosition(ccp(box.width / 2.f, box.height / 2.f));
+    // Mod resources come in UHD/HD/SD versions and already have the right size. An image the
+    // user picked is a single file, which the game shows bigger at lower texture qualities;
+    // scale it as if it were a UHD image.
+    float base = 1.f;
+    if (asp::fs::Path(path).isAbsolute() && size.width > 0) {
+        auto pixels = icon->getTexture()->getContentSizeInPixels().width;
+        base = (pixels / 4.f) / size.width;
+    }
+
+    // The featured/epic glow is centred on the face, which is in the upper part of the icon,
+    // so the icon is scaled around the face's centre: a bigger or smaller icon stays centred
+    // in the glow.
+    float faceY = fullName ? FULL_FACE_CENTER_Y : SMALL_FACE_CENTER_Y;
+    float pivotY = box.height / 2.f + (faceY - .5f) * size.height * base;
+
+    icon->setAnchorPoint({ .5f, faceY });
+    icon->setPosition(ccp(box.width / 2.f, pivotY));
+    icon->setScale(base * difficulty->scale(fullName));
     icon->setID("icon"_spr);
     sprite->addChild(icon, 1);
 }
 
 $on_mod(Loaded) {
+    // Up to v1.3.0, icons were stretched to the size of the game's icon, which made Simple
+    // Demon too small, so its scales defaulted to 1.4 and 1.1. Icons now keep their own size,
+    // so those old defaults would make it too big: reset them once.
+    auto mod = Mod::get();
+    if (!mod->getSavedValue<bool>("icon-size-fix-applied")) {
+        if (std::abs(mod->getSettingValue<double>("simple-full-scale") - 1.4) < 0.001) {
+            mod->setSettingValue<double>("simple-full-scale", 1.0);
+        }
+        if (std::abs(mod->getSettingValue<double>("simple-small-scale") - 1.1) < 0.001) {
+            mod->setSettingValue<double>("simple-small-scale", 1.0);
+        }
+        mod->setSavedValue("icon-size-fix-applied", true);
+    }
+
     more_demons::loadAREDL();
 }
