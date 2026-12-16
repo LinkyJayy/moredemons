@@ -19,6 +19,10 @@ namespace {
     // "Demon" icons are 190 px tall with the face centred 72 px from the top.
     constexpr float FULL_FACE_CENTER_Y = 1.f - 100.f / 246.f;
     constexpr float SMALL_FACE_CENTER_Y = 1.f - 72.f / 190.f;
+    // Empty space below the name in the icon images: none in the full-name ones, 9 of 190 px
+    // in the "Demon" ones.
+    constexpr float FULL_BOTTOM_MARGIN = 0.f;
+    constexpr float SMALL_BOTTOM_MARGIN = 9.f / 190.f;
 
     constexpr auto AREDL_URL = "https://api.aredl.net/v2/api/aredl/levels";
     constexpr auto GDDL_URL = "https://gdladder.com/api/levels/{}";
@@ -317,11 +321,20 @@ void more_demons::applyDifficulty(GJDifficultySprite* sprite, std::optional<Diff
         hadIcon = true;
     }
 
+    // The game's icon as it was before this mod blanked it. Remember it while it is still
+    // showing; if the game has changed it since (it does when a level finishes loading),
+    // remember the new one.
+    auto vanilla = static_cast<CCSpriteFrame*>(sprite->getUserObject("vanilla-frame"_spr));
+    if (auto current = sprite->displayFrame(); current && current->getRect().size.width > 0) {
+        vanilla = current;
+        sprite->setUserObject("vanilla-frame"_spr, current);
+    }
+
     // Put back what was there before this mod changed it. If this mod never changed it,
     // leave it alone (another mod may have hidden the game's icon on purpose).
     auto restore = [&] {
         if (!hadIcon) return;
-        sprite->setOpacity(255);
+        if (vanilla) sprite->setDisplayFrame(vanilla);
         setOtherModIconsVisible(sprite, true);
     };
     if (!difficulty) return restore();
@@ -334,27 +347,42 @@ void more_demons::applyDifficulty(GJDifficultySprite* sprite, std::optional<Diff
     auto icon = CCSprite::create(path.c_str());
     if (!icon) return restore();
 
-    // Hide the original face but keep its children (e.g. the featured/epic glow) visible.
-    sprite->setCascadeOpacityEnabled(false);
-    sprite->setOpacity(0);
+    auto box = sprite->getContentSize();
+
+    // Where the game's icon actually draws something (its images have empty space around
+    // them, especially below the name).
+    CCSize visibleSize = box;
+    CCPoint visibleOffset = CCPointZero;
+    if (vanilla) {
+        visibleSize = vanilla->getRect().size;
+        visibleOffset = vanilla->getOffset();
+    }
+    float visibleBottom = box.height / 2.f + visibleOffset.y - visibleSize.height / 2.f;
+    float visibleCenterX = box.width / 2.f + visibleOffset.x;
+
+    // Blank out the game's icon. This keeps its size and its children (the featured/epic
+    // glow), and unlike making it transparent, nothing (e.g. a fade-in) can bring it back.
+    sprite->setTextureRect(CCRectZero, false, box);
     setOtherModIconsVisible(sprite, false);
 
-    auto box = sprite->getContentSize();
+    // Same size as the game's Extreme Demon icon (see referenceSize).
     auto ref = referenceSize(sprite, fullName);
     auto size = icon->getContentSize();
     float fit = 1.f;
     if (size.width > 0 && size.height > 0 && ref.width > 0 && ref.height > 0) {
         fit = std::min(ref.width / size.width, ref.height / size.height);
     }
+    float iconHeight = size.height * fit;
 
-    // The featured/epic glow is centred on the face, which is in the upper part of the icon,
-    // so the icon is scaled around the face's centre: a bigger or smaller icon stays centred
-    // in the glow.
+    // Put the bottom of the name where the game's name ends, so the face lands where the
+    // game's face is. The icon is scaled around the face's centre, so a bigger or smaller
+    // icon stays centred in the featured/epic glow.
     float faceY = fullName ? FULL_FACE_CENTER_Y : SMALL_FACE_CENTER_Y;
-    float pivotY = box.height / 2.f + (faceY - .5f) * size.height * fit;
+    float bottomMargin = fullName ? FULL_BOTTOM_MARGIN : SMALL_BOTTOM_MARGIN;
+    float pivotY = visibleBottom + (faceY - bottomMargin) * iconHeight;
 
     icon->setAnchorPoint({ .5f, faceY });
-    icon->setPosition(ccp(box.width / 2.f, pivotY));
+    icon->setPosition(ccp(visibleCenterX, pivotY));
     icon->setScale(fit * difficulty->scale(fullName));
     icon->setID("icon"_spr);
     sprite->addChild(icon, 1);

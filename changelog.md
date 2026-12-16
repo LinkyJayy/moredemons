@@ -1,3 +1,7 @@
+# v1.3.3
+- Fixed icons still sitting too low: the name under the face now lines up with where the game draws its own name.
+- Fixed the game's own icon showing through behind the new icon.
+
 # v1.3.2
 - Fixed icons sitting too low: they are sized like the game's Extreme Demon icon again, and still scale around the face.
 - Fixed icons overlapping the More Difficulties mod's icon instead of replacing it.
