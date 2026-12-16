@@ -1,3 +1,7 @@
+# v1.3.2
+- Fixed icons sitting too low: they are sized like the game's Extreme Demon icon again, and still scale around the face.
+- Fixed icons overlapping the More Difficulties mod's icon instead of replacing it.
+
 # v1.3.1
 - Icons now keep their own size and stay centred in the featured/epic glow, instead of being stretched to the size of the game's icon. This fixes Simple Demon sitting off-centre in the glow.
 - Simple Demon's scales are back to 1.0 by default (the old 1.4 and 1.1 were making up for the stretching). If you had the old defaults, they are reset once.

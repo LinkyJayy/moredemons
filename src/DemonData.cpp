@@ -280,12 +280,50 @@ void more_demons::requestDifficulty(GJGameLevel* level, std::function<void(std::
     callback(res.match);
 }
 
+namespace {
+    constexpr auto MORE_DIFFICULTIES_ICON = "uproxide.more_difficulties/more-difficulties-spr";
+
+    // The More Difficulties mod puts its own icon next to the game's icon and hides the
+    // game's one. Hide (or show again) that icon too, so the two don't overlap.
+    void setOtherModIconsVisible(GJDifficultySprite* sprite, bool visible) {
+        auto parent = sprite->getParent();
+        if (!parent) return;
+        if (auto other = parent->getChildByID(MORE_DIFFICULTIES_ICON)) {
+            other->setVisible(visible);
+        }
+    }
+
+    // The size the icons are fitted to: the game's Extreme Demon icon. The icons are drawn
+    // on the same layout as the game's demon icons, so fitting them to it puts the face
+    // where the game's face (and the featured/epic glow) is. The current icon isn't used
+    // because the game's icons have different sizes (Easy Demon's is smaller).
+    CCSize referenceSize(GJDifficultySprite* sprite, bool fullName) {
+        auto frameName = GJDifficultySprite::getDifficultyFrame(
+            10, fullName ? GJDifficultyName::Long : GJDifficultyName::Short
+        );
+        if (auto frame = CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(frameName.c_str())) {
+            return frame->getOriginalSize();
+        }
+        return sprite->getContentSize();
+    }
+}
+
 void more_demons::applyDifficulty(GJDifficultySprite* sprite, std::optional<Difficulty> const& difficulty, bool fullName) {
     if (!sprite) return;
 
-    if (auto old = sprite->getChildByID("icon"_spr)) old->removeFromParent();
+    bool hadIcon = false;
+    if (auto old = sprite->getChildByID("icon"_spr)) {
+        old->removeFromParent();
+        hadIcon = true;
+    }
 
-    auto restore = [&] { sprite->setOpacity(255); };
+    // Put back what was there before this mod changed it. If this mod never changed it,
+    // leave it alone (another mod may have hidden the game's icon on purpose).
+    auto restore = [&] {
+        if (!hadIcon) return;
+        sprite->setOpacity(255);
+        setOtherModIconsVisible(sprite, true);
+    };
     if (!difficulty) return restore();
 
     auto path = difficulty->spritePath(fullName);
@@ -299,41 +337,33 @@ void more_demons::applyDifficulty(GJDifficultySprite* sprite, std::optional<Diff
     // Hide the original face but keep its children (e.g. the featured/epic glow) visible.
     sprite->setCascadeOpacityEnabled(false);
     sprite->setOpacity(0);
+    setOtherModIconsVisible(sprite, false);
 
-    // The icons are drawn like the game's own demon icons (at UHD size: 160x190 for the
-    // "Demon" ones, 246 px tall for the full-name ones), so they are shown at their own size,
-    // centred where the game's icon is, just like the game's icons are. They are not stretched
-    // to the original icon's size: the game's icons have different sizes (Easy Demon's is
-    // smaller), and stretching moved the faces away from the featured/epic glow.
     auto box = sprite->getContentSize();
+    auto ref = referenceSize(sprite, fullName);
     auto size = icon->getContentSize();
-
-    // Mod resources come in UHD/HD/SD versions and already have the right size. An image the
-    // user picked is a single file, which the game shows bigger at lower texture qualities;
-    // scale it as if it were a UHD image.
-    float base = 1.f;
-    if (asp::fs::Path(path).isAbsolute() && size.width > 0) {
-        auto pixels = icon->getTexture()->getContentSizeInPixels().width;
-        base = (pixels / 4.f) / size.width;
+    float fit = 1.f;
+    if (size.width > 0 && size.height > 0 && ref.width > 0 && ref.height > 0) {
+        fit = std::min(ref.width / size.width, ref.height / size.height);
     }
 
     // The featured/epic glow is centred on the face, which is in the upper part of the icon,
     // so the icon is scaled around the face's centre: a bigger or smaller icon stays centred
     // in the glow.
     float faceY = fullName ? FULL_FACE_CENTER_Y : SMALL_FACE_CENTER_Y;
-    float pivotY = box.height / 2.f + (faceY - .5f) * size.height * base;
+    float pivotY = box.height / 2.f + (faceY - .5f) * size.height * fit;
 
     icon->setAnchorPoint({ .5f, faceY });
     icon->setPosition(ccp(box.width / 2.f, pivotY));
-    icon->setScale(base * difficulty->scale(fullName));
+    icon->setScale(fit * difficulty->scale(fullName));
     icon->setID("icon"_spr);
     sprite->addChild(icon, 1);
 }
 
 $on_mod(Loaded) {
-    // Up to v1.3.0, icons were stretched to the size of the game's icon, which made Simple
-    // Demon too small, so its scales defaulted to 1.4 and 1.1. Icons now keep their own size,
-    // so those old defaults would make it too big: reset them once.
+    // Up to v1.3.0, icons were stretched to the size of the game's current icon, which made
+    // Simple Demon too small, so its scales defaulted to 1.4 and 1.1. Icons are now sized
+    // like the other demons, so those old defaults would make it too big: reset them once.
     auto mod = Mod::get();
     if (!mod->getSavedValue<bool>("icon-size-fix-applied")) {
         if (std::abs(mod->getSettingValue<double>("simple-full-scale") - 1.4) < 0.001) {

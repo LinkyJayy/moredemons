@@ -30,7 +30,15 @@ namespace {
     }
 }
 
+// The More Difficulties mod adds its own icon after the game's icon is set up. Run this
+// mod's code after it, so its icon can be hidden when this mod shows one.
+constexpr auto MORE_DIFFICULTIES_ID = "uproxide.more_difficulties";
+
 class $modify(MDLevelCell, LevelCell) {
+    static void onModify(auto& self) {
+        (void) self.setHookPriorityBefore("LevelCell::loadFromLevel", MORE_DIFFICULTIES_ID);
+    }
+
     void loadFromLevel(GJGameLevel* level) {
         LevelCell::loadFromLevel(level);
         refreshIcon<LevelCell>(this, level, false, [](LevelCell* cell) {
@@ -40,6 +48,10 @@ class $modify(MDLevelCell, LevelCell) {
 };
 
 class $modify(MDLevelInfoLayer, LevelInfoLayer) {
+    static void onModify(auto& self) {
+        (void) self.setHookPriorityBefore("LevelInfoLayer::init", MORE_DIFFICULTIES_ID);
+    }
+
     static GJDifficultySprite* difficultySprite(LevelInfoLayer* layer) {
         return layer->m_difficultySprite;
     }
